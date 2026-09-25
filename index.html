@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>電纜架動態圖塊教學</title>
+<style>
+:root{
+  --bg:#f4f6f9;--card:#ffffff;--ink:#12161d;--sub:#3d4656;--line:#c9d0dc;
+  --accent:#0b5fff;--accent-ink:#ffffff;--ok:#0a7a3d;--warn:#7a4e00;--warnbg:#fff3d1;
+  --bad:#b3261e;--tip:#e6f0ff;--code:#e9edf4;--svgbg:#fbfcfe;--trayfill:#dfe8f7;--red:#d62828;--orange:#d97706;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#0e1117;--card:#171c26;--ink:#f0f3f9;--sub:#b7c0d0;--line:#333c4e;
+    --accent:#7aa8ff;--accent-ink:#0b1220;--ok:#5fd394;--warn:#ffd27a;--warnbg:#3a2f12;
+    --bad:#ff8f86;--tip:#15253e;--code:#232a39;--svgbg:#121722;--trayfill:#25324b;--red:#ff6b6b;--orange:#ffb454;
+  }
+}
+*{box-sizing:border-box}
+html{font-size:20px;-webkit-text-size-adjust:100%}
+@media(min-width:900px){html{font-size:22px}}
+body{margin:0;background:var(--bg);color:var(--ink);line-height:1.8;
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,-apple-system,sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:12px 16px 80px}
+h1{font-size:1.75rem;line-height:1.35;margin:18px 0 8px}
+h2{font-size:1.5rem;line-height:1.4;margin:36px 0 10px;padding-bottom:6px;border-bottom:3px solid var(--accent)}
+h3{font-size:1.2rem;line-height:1.45;margin:0 0 6px}
+p{margin:8px 0}
+ul,ol{padding-left:1.4em;margin:8px 0}
+li{margin:6px 0}
+code{font-family:ui-monospace,Consolas,Menlo,monospace;background:var(--code);padding:1px 8px;border-radius:8px;font-size:.95rem;word-break:break-all}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:14px 0}
+.note{background:var(--warnbg);color:var(--ink);border-left:8px solid var(--orange);border-radius:12px;padding:12px 16px;margin:14px 0}
+.tip{background:var(--tip);border-left:8px solid var(--accent);border-radius:12px;padding:12px 16px;margin:12px 0}
+.bad{border-left:8px solid var(--bad);background:var(--card);border-radius:12px;padding:12px 16px;margin:12px 0;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.sub{color:var(--sub)}
+.tag{display:inline-block;font-size:.8rem;font-weight:700;padding:0 10px;border-radius:999px;background:var(--accent);color:var(--accent-ink);margin-right:8px;vertical-align:middle}
+.tag.gray{background:var(--sub);color:var(--card)}
+.tag.warn{background:var(--orange);color:#fff}
+
+/* progress bar */
+.progress{position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0 10px;border-bottom:1px solid var(--line)}
+.progress .txt{font-weight:700;font-size:1rem}
+.progress .track{height:12px;background:var(--line);border-radius:999px;overflow:hidden;margin-top:4px}
+.progress .fill{height:100%;width:0;background:var(--ok);transition:width .25s}
+
+/* nav */
+.nav{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.nav a{display:inline-block;min-height:52px;line-height:52px;padding:0 18px;border:2px solid var(--accent);border-radius:14px;color:var(--accent);font-weight:700;text-decoration:none}
+.nav a:active{background:var(--tip)}
+
+/* preview */
+.preview svg{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:14px}
+.ctrl{margin:14px 0}
+.ctrl label.t{display:block;font-weight:700;font-size:1.05rem}
+.row{display:flex;align-items:center;gap:10px;margin:6px 0}
+.row input[type=range]{flex:1;min-width:0;height:44px;accent-color:var(--accent)}
+button.big{min-height:56px;min-width:64px;padding:0 16px;font-size:1rem;font-weight:700;border-radius:14px;border:2px solid var(--accent);background:var(--card);color:var(--accent);cursor:pointer;font-family:inherit}
+button.big:active{background:var(--accent);color:var(--accent-ink)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.readout{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:1.25rem;font-weight:700;margin:10px 0;padding:10px 14px;background:var(--tip);border-radius:12px}
+.chk{display:flex;align-items:center;gap:12px;min-height:56px;font-size:1rem;cursor:pointer}
+.chk input{width:28px;height:28px;flex:none;accent-color:var(--accent)}
+.legend span.sw{display:inline-block;width:20px;height:20px;vertical-align:middle;margin-right:8px;border-radius:4px}
+
+/* steps */
+.step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin:20px 0;scroll-margin-top:90px}
+.step .hd{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.step .no{flex:none;width:52px;height:52px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:800}
+.step h3{margin:0;font-size:1.3rem}
+.done{display:flex;align-items:center;gap:12px;min-height:56px;margin-top:12px;padding:8px 14px;border:2px dashed var(--ok);border-radius:14px;font-weight:700;color:var(--ok);cursor:pointer}
+.done input{width:28px;height:28px;flex:none;accent-color:var(--ok)}
+.lbl{font-weight:800;margin-top:14px;display:block}
+
+/* button reference */
+.bgrp{margin:22px 0 6px;font-size:1.25rem;font-weight:800;color:var(--accent)}
+.bcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:10px 0}
+.bcard h3{font-size:1.1rem}
+.bcard .k{font-weight:800}
+
+/* trouble */
+.tb{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:10px 0}
+.tb .s{font-weight:800;color:var(--bad)}
+
+.mermaid-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;overflow-x:auto}
+.mermaid-box pre.mermaid{margin:0;text-align:center;font-size:1rem}
+#flowFallback{display:none}
+.src li{word-break:break-all;font-size:.9rem}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="progress" aria-live="polite">
+  <div class="txt" id="prog">已完成 0 / 13 步</div>
+  <div class="track"><div class="fill" id="bar"></div></div>
+</div>
+
+<h1>電纜架（Cable Tray）動態圖塊製作教學</h1>
+<p class="sub">AutoCAD ・ 平面圖用 ・ 長度可變、角度可變 ・ 一步一步照著做</p>
+
+<div class="note">
+  <b>先看這三點</b>
+  <ul>
+    <li><b>假設 1：</b>這裡的「動態圖塊」指 AutoCAD 的 Dynamic Block（區塊編輯器做的那種）。</li>
+    <li><b>假設 2：</b>「角度變化」指<b>整支電纜架繞左端旋轉</b>。若你要的是「彎頭本身的彎折角度可調」，做法不同，這份教學沒有涵蓋。</li>
+    <li><b>假設 3：</b>單位用 mm；預設長度 3000、寬度 300。數字都可以自己改。</li>
+    <li><b>尚未實際執行驗證：</b>我沒有在 AutoCAD 內實際操作過這份教學。流程與指令已對照 Autodesk 官方文件（文末有來源），但中文按鈕名稱與每一句指令列提示，請以你的介面為準。</li>
+  </ul>
+</div>
+
+<div class="nav">
+  <a href="#preview">成果預覽</a>
+  <a href="#flow">流程圖</a>
+  <a href="#words">名詞</a>
+  <a href="#buttons">按鈕說明</a>
+  <a href="#design">尺寸設計</a>
+  <a href="#steps">13 個步驟</a>
+  <a href="#trouble">卡關排解</a>
+  <a href="#check">驗收</a>
+</div>
+
+<!-- ===================== 預覽 ===================== -->
+<h2 id="preview">1. 做完會長這樣（可以玩）</h2>
+<p>先看成果再動手。拉下面的滑桿，看電纜架長度與角度怎麼變。這是<b>示意圖</b>，不是 AutoCAD 畫面。</p>
+<div class="card preview">
+  <svg id="pv" viewBox="0 0 700 700" role="img" aria-label="電纜架長度與角度預覽"></svg>
+
+  <div class="readout">
+    <span>長度 <span id="vLen">3000</span> mm</span>
+    <span>角度 <span id="vAng">0</span>°</span>
+  </div>
+
+  <div class="ctrl">
+    <label class="t" for="rLen">長度（300 ～ 6000，每次 100）</label>
+    <div class="row">
+      <button class="big" data-act="len:-100" aria-label="長度減 100">−100</button>
+      <input id="rLen" type="range" min="300" max="6000" step="100" value="3000">
+      <button class="big" data-act="len:100" aria-label="長度加 100">+100</button>
+    </div>
+    <div class="presets">
+      <button class="big" data-act="lenset:1000">1000</button>
+      <button class="big" data-act="lenset:2000">2000</button>
+      <button class="big" data-act="lenset:3000">3000</button>
+      <button class="big" data-act="lenset:6000">6000</button>
+    </div>
+  </div>
+
+  <div class="ctrl">
+    <label class="t" for="rAng">角度（預覽示範 0° ～ 90°，每次 15°）</label>
+    <div class="row">
+      <button class="big" data-act="ang:-15" aria-label="角度減 15">−15</button>
+      <input id="rAng" type="range" min="0" max="90" step="15" value="0">
+      <button class="big" data-act="ang:15" aria-label="角度加 15">+15</button>
+    </div>
+    <div class="presets">
+      <button class="big" data-act="angset:0">0°</button>
+      <button class="big" data-act="angset:30">30°</button>
+      <button class="big" data-act="angset:45">45°</button>
+      <button class="big" data-act="angset:90">90°</button>
+    </div>
+  </div>
+
+  <label class="chk"><input type="checkbox" id="cRung"> 顯示橫檔（第 7 步「選做」的示意；根數為示意，不代表 AutoCAD 實際結果）</label>
+
+  <div class="legend">
+    <p><span class="sw" style="background:var(--accent)"></span>藍色三角＝<b>長度夾點</b>（拖曳可拉長、縮短）</p>
+    <p><span class="sw" style="background:var(--orange);border-radius:50%"></span>橘色圓點＝<b>角度夾點</b>（拖曳可旋轉）</p>
+    <p><span class="sw" style="background:var(--red)"></span>紅色方塊＝<b>基準點</b>（左端中點，旋轉的中心，也是插入時點的位置）</p>
+    <p class="sub">正式做出來後，你在 AutoCAD 裡會用夾點，或在「特性」面板的「自訂」欄位輸入數字來改長度與角度。</p>
+  </div>
+</div>
+
+<!-- ===================== 流程圖 ===================== -->
+<h2 id="flow">2. 整體流程圖</h2>
+<div class="mermaid-box">
+<pre class="mermaid" id="flowSrc">
+flowchart TD
+  A["Step 1 畫電纜架外框"] --> B["Step 2 BLOCK 建立圖塊"]
+  B --> C["Step 3 BEDIT 進入區塊編輯器"]
+  C --> D["Step 4 加線性參數 長度"]
+  D --> E["Step 5 設定長度範圍"]
+  E --> F["Step 6 加拉伸動作"]
+  F --> G{"要橫檔嗎"}
+  G -->|要| H["Step 7 陣列動作 選做"]
+  G -->|不要| I["Step 8 加旋轉參數 角度"]
+  H --> I
+  I --> J["Step 9 設定角度範圍"]
+  J --> K["Step 10 加旋轉動作 最後做"]
+  K --> L["Step 11 BTESTBLOCK 測試"]
+  L --> M{"正常嗎"}
+  M -->|否| N["看卡關排解 回到對應步驟"]
+  N --> L
+  M -->|是| O["Step 12 BSAVE 存檔 BCLOSE 關閉"]
+  O --> P["Step 13 INSERT 插入使用"]
+</pre>
+<div id="flowFallback">
+  <p class="note">流程圖需要網路載入繪圖元件，目前沒載入成功。文字版流程如下：</p>
+  <ol>
+    <li>Step 1 畫電纜架外框</li><li>Step 2 BLOCK 建立圖塊</li><li>Step 3 BEDIT 進入區塊編輯器</li>
+    <li>Step 4 加線性參數（長度）</li><li>Step 5 設定長度範圍</li><li>Step 6 加拉伸動作</li>
+    <li>Step 7 陣列動作（選做，做橫檔才需要）</li><li>Step 8 加旋轉參數（角度）</li><li>Step 9 設定角度範圍</li>
+    <li>Step 10 加旋轉動作（最後做）</li><li>Step 11 BTESTBLOCK 測試（不正常就看卡關排解）</li>
+    <li>Step 12 BSAVE 存檔、BCLOSE 關閉</li><li>Step 13 INSERT 插入使用</li>
+  </ol>
+</div>
+</div>
+
+<!-- ===================== 名詞 ===================== -->
+<h2 id="words">3. 五個名詞，先認識就不會慌</h2>
+<div class="card">
+  <ul>
+    <li><b>圖塊（Block）</b>：把很多線條包成「一個整體」，可以重複插入。</li>
+    <li><b>動態圖塊（Dynamic Block）</b>：圖塊裡加了「會變的規則」，插入後可以拉長、旋轉。</li>
+    <li><b>參數（Parameter）</b>：定義「什麼可以變」。例如「長度」「角度」。<b>只有參數不會動</b>。</li>
+    <li><b>動作（Action）</b>：定義「變的時候圖形怎麼跟著動」。例如「拉伸」「旋轉」。<b>參數＋動作，才會動</b>。</li>
+    <li><b>夾點（Grip）</b>：點選圖塊後出現的小方塊、小三角、小圓點，拖曳它就會變化。</li>
+  </ul>
+  <p class="tip">記法：<b>參數＝要變什麼</b>；<b>動作＝怎麼變</b>。本教學要做 2 組：<br>長度：線性參數＋拉伸動作　／　角度：旋轉參數＋旋轉動作。</p>
+</div>
+
+<!-- ===================== 按鈕說明 ===================== -->
+<h2 id="buttons">4. 工具列按鈕說明（先讀一遍，做步驟時回來查）</h2>
+<p class="note">中文名稱是常見譯名，我沒有逐一在繁中介面核對；<b>英文名稱與指令</b>不會變，找不到按鈕時直接在指令列輸入指令即可。按鈕位置也會依版本、工作空間不同而略有差異。</p>
+
+<div class="bgrp">A. 建立圖塊時用</div>
+
+<div class="bcard">
+  <h3>建立區塊　Create Block</h3>
+  <p><span class="k">指令：</span><code>BLOCK</code>　<span class="k">位置：</span>功能區「插入」頁籤 → 「區塊定義」面板</p>
+  <p><span class="k">用途：</span>把選好的線條包成一個圖塊，並指定<b>名稱</b>與<b>基準點</b>。</p>
+  <p><span class="k">什麼時候按：</span>Step 2。</p>
+</div>
+<div class="bcard">
+  <h3>插入　Insert</h3>
+  <p><span class="k">指令：</span><code>INSERT</code></p>
+  <p><span class="k">用途：</span>把做好的圖塊放進圖面。</p>
+  <p><span class="k">什麼時候按：</span>Step 13。</p>
+</div>
+<div class="bcard">
+  <h3>區塊編輯器　Block Editor</h3>
+  <p><span class="k">指令：</span><code>BEDIT</code>　<span class="k">另一種開法：</span>選取圖面上的圖塊 → 按右鍵 → 選「區塊編輯器」</p>
+  <p><span class="k">用途：</span>進入圖塊「內部」，加參數、加動作。</p>
+  <p><span class="k">什麼時候按：</span>Step 3。</p>
+</div>
+
+<div class="bgrp">B. 進入區塊編輯器後會看到的東西</div>
+
+<div class="bcard">
+  <h3>「區塊編輯器」頁籤　Block Editor tab</h3>
+  <p><span class="k">說明：</span>進入編輯器後，功能區會多出這個頁籤，裡面有「開啟/儲存」、「動作參數」、「關閉」等面板。</p>
+</div>
+<div class="bcard">
+  <h3>區塊製作選項板　Block Authoring Palettes</h3>
+  <p><span class="k">指令：</span><code>BAUTHORPALETTE</code>（關閉：<code>BAUTHORPALETTECLOSE</code>）</p>
+  <p><span class="k">用途：</span>畫面一側的面板，上面有「參數」「動作」等頁籤，是你<b>最常點</b>的地方（「約束」頁籤在 AutoCAD LT 沒有）。</p>
+  <p><span class="k">找不到時：</span>在指令列輸入 <code>BAUTHORPALETTE</code>。</p>
+</div>
+<div class="bcard">
+  <h3>特性面板　Properties</h3>
+  <p><span class="k">指令：</span><code>PROPERTIES</code>（常用快速鍵 <code>Ctrl+1</code>）</p>
+  <p><span class="k">用途：</span>在編輯器裡：改參數<b>名稱</b>、設定<b>值集（Value Set）</b>。在圖面上：修改圖塊的「自訂」欄位（長度、角度）。</p>
+</div>
+
+<div class="bgrp">C. 「參數」頁籤（要變什麼）</div>
+
+<div class="bcard">
+  <h3>線性　Linear</h3>
+  <p><span class="k">指令：</span><code>BPARAMETER</code> 後選 Linear</p>
+  <p><span class="k">用途：</span>量兩點之間的距離，這個距離就是「長度」。</p>
+  <p><span class="k">什麼時候按：</span>Step 4。</p>
+</div>
+<div class="bcard">
+  <h3>旋轉　Rotation</h3>
+  <p><span class="k">指令：</span><code>BPARAMETER</code> 後選 Rotation</p>
+  <p><span class="k">用途：</span>定義一個「角度」，並指定<b>繞哪一點</b>轉（基準點）。</p>
+  <p><span class="k">什麼時候按：</span>Step 8。</p>
+</div>
+
+<div class="bgrp">D. 「動作」頁籤（怎麼變）</div>
+
+<div class="bcard">
+  <h3>拉伸　Stretch</h3>
+  <p><span class="k">指令：</span><code>BACTION</code> 後選 Stretch</p>
+  <p><span class="k">用途：</span>把框住的那一端圖形，跟著線性參數一起拉長或縮短。可搭配線性參數使用。</p>
+  <p><span class="k">什麼時候按：</span>Step 6。</p>
+</div>
+<div class="bcard">
+  <h3>陣列　Array</h3>
+  <p><span class="k">指令：</span><code>BACTION</code> 後選 Array</p>
+  <p><span class="k">用途：</span>長度變長時，自動複製排列選定的物件（例如橫檔）。需要你輸入「欄距」。</p>
+  <p><span class="k">什麼時候按：</span>Step 7（選做）。</p>
+</div>
+<div class="bcard">
+  <h3>旋轉　Rotate</h3>
+  <p><span class="k">指令：</span><code>BACTION</code> 後選 Rotate</p>
+  <p><span class="k">用途：</span>讓選取的物件繞著旋轉參數的基準點轉動。<b>只能搭配旋轉參數</b>。</p>
+  <p><span class="k">什麼時候按：</span>Step 10。</p>
+</div>
+
+<div class="bgrp">E. 測試、存檔、離開</div>
+
+<div class="bcard">
+  <h3>測試區塊　Test Block</h3>
+  <p><span class="k">指令：</span><code>BTESTBLOCK</code>　<span class="k">位置：</span>「區塊編輯器」頁籤 → 「開啟/儲存」面板</p>
+  <p><span class="k">用途：</span>開一個測試視窗，不用離開編輯器就能試拖夾點；<b>測試不會改動圖塊定義</b>。</p>
+</div>
+<div class="bcard">
+  <h3>關閉測試區塊　Close Test Block</h3>
+  <p><span class="k">位置：</span>測試時功能區會出現的「關閉」面板</p>
+  <p><span class="k">用途：</span>離開測試視窗，回到編輯器。</p>
+</div>
+<div class="bcard">
+  <h3>儲存區塊　Save Block</h3>
+  <p><span class="k">指令：</span><code>BSAVE</code>　<span class="k">位置：</span>「開啟/儲存」面板</p>
+  <p><span class="k">用途：</span>把目前的圖塊定義存起來，人還留在編輯器。</p>
+</div>
+<div class="bcard">
+  <h3>另存區塊　Save Block As</h3>
+  <p><span class="k">指令：</span><code>BSAVEAS</code></p>
+  <p><span class="k">用途：</span>用新名字另存一份。想試「橫檔陣列」但怕弄壞時，很適合先另存備份。</p>
+</div>
+<div class="bcard">
+  <h3>關閉區塊編輯器　Close Block Editor</h3>
+  <p><span class="k">指令：</span><code>BCLOSE</code>　<span class="k">位置：</span>「關閉」面板</p>
+  <p><span class="k">用途：</span>離開編輯器回到圖面；若有改動，系統會問你要不要存檔。</p>
+</div>
+
+<div class="bgrp">F. 輔助工具（每一步都會用到）</div>
+
+<div class="bcard">
+  <h3>物件鎖點　Object Snap（OSNAP）</h3>
+  <p><span class="k">快速鍵：</span><code>F3</code> 開／關</p>
+  <p><span class="k">用途：</span>讓游標準確吸到線條的「端點」「中點」。<b>點角落、點中點前先確認它是開的。</b></p>
+</div>
+<div class="bcard">
+  <h3>指令列　Command Line</h3>
+  <p><span class="k">位置：</span>畫面下方的輸入區</p>
+  <p><span class="k">用途：</span>輸入指令、輸入數字，<b>更重要的是：每一步系統在問什麼，都寫在這裡</b>。不知道下一步該點哪裡，就看指令列最後一行。</p>
+</div>
+<div class="bcard">
+  <h3>縮放至全部　Zoom Extents</h3>
+  <p><span class="k">指令：</span>輸入 <code>ZOOM</code> Enter，再輸入 <code>E</code> Enter</p>
+  <p><span class="k">用途：</span>畫面找不到圖形時，一鍵拉回讓全部圖形滿版。</p>
+</div>
+<div class="bcard">
+  <h3>取消／復原</h3>
+  <p><span class="k">取消：</span><code>Esc</code>（做到一半想放棄）　<span class="k">復原：</span><code>U</code> 或 <code>Ctrl+Z</code>（撤銷上一個動作）</p>
+</div>
+
+<!-- ===================== 尺寸設計 ===================== -->
+<h2 id="design">5. 先看懂尺寸與位置設計</h2>
+<div class="card">
+  <svg viewBox="0 0 700 340" style="width:100%;height:auto;border:1px solid var(--line);border-radius:14px;background:var(--svgbg)" role="img" aria-label="電纜架外框、基準點、線性參數與拉伸框的位置示意">
+    <rect x="90" y="110" width="480" height="80" fill="var(--trayfill)" stroke="var(--ink)" stroke-width="3"/>
+    <rect x="330" y="88" width="310" height="180" fill="none" stroke="var(--orange)" stroke-width="3" stroke-dasharray="12 8"/>
+    <line x1="90" y1="230" x2="570" y2="230" stroke="var(--accent)" stroke-width="3"/>
+    <line x1="90" y1="190" x2="90" y2="238" stroke="var(--accent)" stroke-width="2"/>
+    <line x1="570" y1="190" x2="570" y2="238" stroke="var(--accent)" stroke-width="2"/>
+    <polygon points="570,218 596,230 570,242" fill="var(--accent)"/>
+    <rect x="82" y="142" width="16" height="16" fill="var(--red)"/>
+    <g font-family="sans-serif" font-weight="800" font-size="26" text-anchor="middle">
+      <circle cx="42" cy="150" r="20" fill="var(--red)"/><text x="42" y="159" fill="#fff">1</text>
+      <circle cx="60" cy="272" r="20" fill="var(--accent)"/><text x="60" y="281" fill="#fff">2</text>
+      <circle cx="600" cy="285" r="20" fill="var(--accent)"/><text x="600" y="294" fill="#fff">3</text>
+      <circle cx="360" cy="62" r="20" fill="var(--orange)"/><text x="360" y="71" fill="#fff">4</text>
+    </g>
+  </svg>
+  <ol class="legend">
+    <li><b>基準點（0,0）</b>＝長方形<b>左邊的中點</b>。也是旋轉中心、插入點。</li>
+    <li><b>線性參數起點</b>＝長方形<b>左下角</b>（座標 0,-150）。</li>
+    <li><b>線性參數終點</b>＝長方形<b>右下角</b>（座標 3000,-150）。長度就是這兩點的距離。</li>
+    <li><b>拉伸框</b>（虛線）＝要包住<b>右端</b>，左邊界大約在長方形中央。Step 6 才會用到。</li>
+  </ol>
+  <p class="sub">比例僅供示意。座標假設：長方形由 (0,-150) 到 (3000,150)，寬 300、長 3000，中心線在 X 軸上。</p>
+</div>
+
+<!-- ===================== 步驟 ===================== -->
+<h2 id="steps">6. 13 個步驟</h2>
+<p>每一步做完，勾一下最下方的「完成」，上方進度條會跟著走。（勾選記錄只存在這個瀏覽器。）</p>
+
+<!-- Step 1 -->
+<section class="step" id="s1">
+  <div class="hd"><div class="no">1</div><h3>畫電纜架外框</h3></div>
+  <p><b>目標：</b>畫出 3000 × 300 的長方形，左邊中點正好在原點 (0,0)。</p>
+  <span class="lbl">操作</span>
+  <ol>
+    <li>開一張新圖，使用公制（mm）。輸入 <code>UNITS</code> 可以確認單位。</li>
+    <li>把目前圖層切到 <code>0</code> 層，顏色與線型設為 <code>ByBlock</code>。<span class="sub">（建議做法：之後插入圖塊時，會跟著插入時的圖層走。）</span></li>
+    <li>在指令列輸入 <code>RECTANG</code>，按 Enter。</li>
+    <li>第一個角點輸入 <code>0,-150</code>，按 Enter。</li>
+    <li>另一個角點輸入 <code>@3000,300</code>，按 Enter。</li>
+    <li>輸入 <code>ZOOM</code> Enter，再輸入 <code>E</code> Enter，讓長方形滿版。</li>
+  </ol>
+  <p class="tip"><b>檢查點：</b>畫面上有一個又長又扁的長方形。</p>
+  <p class="bad"><b>卡關：</b>長方形位置怪怪的 → 按 <code>Esc</code>，輸入 <code>U</code> 復原，再從第 3 點重做。</p>
+  <label class="done"><input type="checkbox" data-step="1"> 這一步完成了</label>
+</section>
+
+<!-- Step 2 -->
+<section class="step" id="s2">
+  <div class="hd"><div class="no">2</div><h3>建立圖塊</h3></div>
+  <p><b>目標：</b>把長方形變成一個名叫 <code>CableTray_Dynamic</code> 的圖塊，基準點在左端中點。</p>
+  <span class="lbl">操作</span>
+  <ol>
+    <li>輸入 <code>BLOCK</code> Enter（或：功能區「插入」→「區塊定義」→「建立區塊」）。</li>
+    <li>「名稱」輸入 <code>CableTray_Dynamic</code>。<span class="sub">（建議用英文、數字、底線，方便跨軟體。）</span></li>
+    <li>按「基準點」區的<b>拾取點</b>。確認 <code>F3</code> 鎖點是開的，用<b>中點</b>鎖點，點長方形<b>左邊那條線的中點</b>。也可以直接輸入 <code>0,0</code>。</li>
+    <li>按「物件」區的<b>選取物件</b>，框選整個長方形，按 Enter。</li>
+    <li>物件處理選「轉換為區塊」。</li>
+    <li>「區塊單位」選「毫米」。</li>
+    <li>（建議）取消勾選「允許分解」，避免日後不小心分解而失去動態。</li>
+    <li>按「確定」。</li>
+  </ol>
+  <p class="tip"><b>檢查點：</b>點一下長方形，整個一起被選取（它變成一個整體）。</p>
+  <label class="done"><input type="checkbox" data-step="2"> 這一步完成了</label>
+</section>
+
+<!-- Step 3 -->
+<section class="step" id="s3">
+  <div class="hd"><div class="no">3</div><h3>進入區塊編輯器</h3></div>
+  <p><b>目標：</b>打開圖塊「內部」，準備加參數與動作。</p>
+  <span class="lbl">操作</span>
+  <ol>
+    <li>輸入 <code>BEDIT</code> Enter，在清單選 <code>CableTray_Dynamic</code>，按「確定」。</li>
+    <li>或者：點選圖塊 → 按右鍵 → 選「區塊編輯器」。</li>
+    <li>如果左邊沒有面板，輸入 <code>BAUTHORPALETTE</code> Enter。</li>
+  </ol>
+  <p class="tip"><b>檢查點：</b>功能區多了「區塊編輯器」頁籤；旁邊有「區塊製作選項板」，上面有「參數」「動作」頁籤。</p>
+  <p class="bad"><b>卡關：</b>打不開編輯器 → 可能是系統變數 <code>BLOCKEDITLOCK</code> 被設成 1（官方說明：設為 1 時無法開啟區塊編輯器）。輸入 <code>BLOCKEDITLOCK</code> 看目前值；若是公司圖檔被鎖，請洽 CAD 管理者。</p>
+  <label class="done"><input type="checkbox" data-step="3"> 這一步完成了</label>
+</section>
+
+<!-- Step 4 -->
+<section class="step" id="s4">
+  <div class="hd"><div class="no">4</div><h3>加「線性參數」＝長度</h3></div>
+  <p><b>目標：</b>告訴 AutoCAD：「左下角到右下角這段距離，就是長度，而且可以變」。</p>
+  <span class="lbl">操作</span>
+  <ol>
+    <li>在選項板點「<b>參數</b>」頁籤 → 點「<b>線性（Linear）</b>」。</li>
+    <li>指令列問「起點」→ 用<b>端點</b>鎖點，點長方形<b>左下角</b>。</li>
+    <li>指令列問「端點」→ 點長方形<b>右下角</b>。</li>
+    <li>指令列問「標籤位置」→ 在長方形<b>下方空白處</b>點一下。</li>
+    <li>點選剛出現的線性參數，按 <code>Ctrl+1</code> 開特性面板。</li>
+    <li>找到「距離名稱（Distance Name）」，改成 <code>長度</code>。</li>
+    <li>找到「夾點數（Number of Grips）」，設成 <code>1</code>（只在右端留一個夾點；官方說明：1 代表只在參數端點顯示夾點）。</li>
+  </ol>
+  <p class="tip"><b>檢查點：</b>長方形下方出現一條類似標註的線，右端有一個小三角夾點。旁邊可能有警示圖示，代表「還沒加動作」，這是正常的，Step 6 會處理。</p>
+  <label class="done"><input type="checkbox" data-step="4"> 這一步完成了</label>
+</section>
+
+<!-- Step 5 -->
+<section class="step" id="s5">
+  <div class="hd"><div class="no">5</div><h3>設定長度的範圍</h3></div>
+  <p><b>目標：</b>限制長度只能在 300～6000 之間，每次跳 100。</p>
+  <span class="lbl">操作</span>
+  <ol>
+    <li>點選「長度」參數，按 <code>Ctrl+1</code>。</li>
+    <li>在特性面板找「<b>值集（Value Set）</b>」區。</li>
+    <li><code>Dist Type</code> 選 <code>Increment</code>（增量）。</li>
+    <li><code>Dist Increment</code> 填 <code>100</code>。</li>
+    <li><code>Dist Minimum</code> 填 <code>300</code>。</li>
+    <li><code>Dist Maximum</code> 填 <code>6000</code>。</li>
+  </ol>
+  <p class="tip"><b>另一種：固定清單。</b>若你只想要幾個固定長度，<code>Dist Type</code> 選 <code>List</code>，按旁邊的 <code>[...]</code>，在對話框輸入數值（多個用逗號隔開，例如 <code>1000,2000,3000</code>）再按「新增」。<b>實際要用哪些長度，請依你的產品規格填</b>，這裡的數字只是範例。</p>
+  <p class="sub">說明：官方文件指出，值集會把參數限制在指定的值；這些值會顯示在圖塊「特性」面板的「自訂」區。</p>
+  <p class="sub">目前圖面長度 3000 落在 300～6000 且是 100 的倍數，符合設定。</p>
+  <label class="done"><input type="checkbox" data-step="5"> 這一步完成了</label>
+</section>
+
+<!-- Step 6 -->
+<section class="step" id="s6">
+  <div class="hd"><div class="no">6</div><h3>加「拉伸動作」＝讓右端跟著長度動</h3></div>
+  <p><b>目標：</b>拖曳右端夾點時，長方形的右半部跟著拉長或縮短。</p>
+  <span class="lbl">操作</span>
+  <ol>
+    <li>在選項板點「<b>動作</b>」頁籤 → 點「<b>拉伸（Stretch）</b>」。</li>
+    <li>指令列問「選取參數」→ 點剛才的<b>長度</b>參數。</li>
+    <li>指令列問「參數點」→ 把游標移到<b>右側的參數端點</b>，靠近時會出現<b>紅色 X</b>，這時點一下。</li>
+    <li>指令列問「拉伸框第一角點」→ 在長方形<b>中央偏上方</b>點一下。</li>
+    <li>指令列問「對角點」→ 在長方形<b>右下方外側</b>點一下。<span class="sub">（這個框要完整包住右端，見第 5 章圖示裡的橘色虛線框。）</span></li>
+    <li>指令列問「選取物件」→ 用<b>交叉視窗</b>（<b>從右往左</b>拖曳）框住長方形的<b>右半部</b>，按 Enter。</li>
+    <li>如果還問「動作位置」，在圖形附近空白處點一下。</li>
+  </ol>
+  <p class="sub">官方範例的提示原文（英文）為：<code>Specify parameter point to associate with action or enter [sTart point/Second point] &lt;Start&gt;</code>。看到這句就是第 3 點。</p>
+  <p class="tip"><b>檢查點：</b>夾點旁邊出現一個小的「動作圖示」（官方說明：動作圖示會顯示在所關聯的參數夾點旁）。</p>
+  <p class="bad"><b>卡關：</b>做完測試時，整個圖塊被「搬走」而不是變長 → 可能是拉伸框沒包住右端，或選取物件沒選到長方形。請刪除這個動作，從第 1 點重做。</p>
+  <label class="done"><input type="checkbox" data-step="6"> 這一步完成了</label>
+</section>
+
+<!-- Step 7 -->
+<section class="step" id="s7">
+  <div class="hd"><div class="no">7</div><h3>（選做）加橫檔並用「陣列動作」自動增加</h3></div>
+  <p class="note"><b>只要外框的話，整步跳過，直接到 Step 8。</b><br>橫檔的「增加時機與根數」我<b>無法驗證</b>：Autodesk 社群的回覆提到，陣列的第一個新增物件會在參數值為「欄距的 2 倍」時才出現。請務必用 Step 11 實測，結果以你的測試為準。做這步前，建議先 <code>BSAVEAS</code> 另存一份備份。</p>
+  <span class="lbl">操作</span>
+  <ol>
+    <li>還在區塊編輯器裡：輸入 <code>LINE</code> Enter，起點輸入 <code>150,-150</code>，下一點輸入 <code>@0,300</code>，按 Enter 結束。這是第一根橫檔。</li>
+    <li>選項板「動作」頁籤 → 點「<b>陣列（Array）</b>」。</li>
+    <li>選取參數 → 點<b>長度</b>參數。</li>
+    <li>選取物件 → <b>只選那一根橫檔</b>，按 Enter。</li>
+    <li>「欄距」（Distance Between Columns）輸入 <code>300</code>，按 Enter。</li>
+    <li>如果還問動作位置，在空白處點一下。</li>
+  </ol>
+  <p class="tip"><b>檢查點：</b>參數旁多一個陣列動作圖示。實際效果到 Step 11 測試。</p>
+  <label class="done"><input type="checkbox" data-step="7"> 這一步完成了（或已略過）</label>
+</section>
+
+<!-- Step 8 -->
+<section class="step" id="s8">
+  <div class="hd"><div class="no">8</div><h3>加「旋轉參數」＝角度</h3></div>
+  <p><b>目標：</b>告訴 AutoCAD：「可以繞左端中點旋轉」。</p>
+  <span class="lbl">操作</span>
+  <ol>
+    <li>在選項板點「<b>參數</b>」頁籤 → 點「<b>旋轉（Rotation）</b>」。</li>
+    <li>指令列問「基準點」→ 輸入 <code>0,0</code> Enter。<span class="sub">（也可以用中點鎖點點左邊中點。這一點就是旋轉中心。）</span></li>
+    <li>指令列問「參數半徑」→ 輸入 <code>800</code> Enter。<span class="sub">（這個值只決定夾點離基準點多遠，不影響電纜架尺寸。）</span></li>
+    <li>指令列問「預設旋轉角度」→ 輸入 <code>0</code> Enter。</li>
+    <li>點選這個旋轉參數，按 <code>Ctrl+1</code>，把「角度名稱（Angle Name）」改成 <code>角度</code>。</li>
+  </ol>
+  <p class="tip"><b>檢查點：</b>左端附近出現一個圓弧樣式的參數與圓形夾點。</p>
+  <label class="done"><input type="checkbox" data-step="8"> 這一步完成了</label>
+</section>
+
+<!-- Step 9 -->
+<section class="step" id="s9">
+  <div class="hd"><div class="no">9</div><h3>設定角度的範圍</h3></div>
+  <p><b>目標：</b>角度只能是 0°～360°，每次跳 15°。</p>
+  <span class="lbl">操作</span>
+  <ol>
+    <li>點選「角度」參數，按 <code>Ctrl+1</code>。</li>
+    <li>「值集」區：<code>Ang Type</code> 選 <code>Increment</code>。</li>
+    <li><code>Ang Increment</code> 填 <code>15</code>。</li>
+    <li><code>Ang Minimum</code> 填 <code>0</code>。</li>
+    <li><code>Ang Maximum</code> 填 <code>360</code>。</li>
+  </ol>
+  <p class="tip">若只想要常用角度：<code>Ang Type</code> 選 <code>List</code>，用 <code>[...]</code> 加入例如 <code>0,30,45,90</code>。要哪些角度，依你自己的需求。</p>
+  <label class="done"><input type="checkbox" data-step="9"> 這一步完成了</label>
+</section>
+
+<!-- Step 10 -->
+<section class="step" id="s10">
+  <div class="hd"><div class="no">10</div><h3>加「旋轉動作」（一定要最後加）</h3></div>
+  <p><b>目標：</b>轉動角度時，整支電纜架連同「長度」一起轉。</p>
+  <span class="lbl">操作</span>
+  <ol>
+    <li>選項板「動作」頁籤 → 點「<b>旋轉（Rotate）</b>」。</li>
+    <li>選取參數 → 點<b>角度</b>參數。</li>
+    <li>選取物件 → 用<b>窗選把全部框起來</b>：長方形、<b>長度參數</b>、<b>拉伸動作圖示</b>（若有做 Step 7，橫檔與陣列動作圖示也要框進去）。按 Enter。</li>
+    <li>如果還問動作位置，在空白處點一下。</li>
+  </ol>
+  <p class="tip"><b>為什麼要框到參數與動作？</b>Autodesk 社群的回覆指出：旋轉動作的選取範圍必須包含線性參數與拉伸動作，並建議把旋轉動作放最後做；否則轉過去之後再拉伸，形狀可能歪掉。</p>
+  <label class="done"><input type="checkbox" data-step="10"> 這一步完成了</label>
+</section>
+
+<!-- Step 11 -->
+<section class="step" id="s11">
+  <div class="hd"><div class="no">11</div><h3>測試</h3></div>
+  <p><b>目標：</b>確認長度與角度都正常。測試不會改到圖塊本身。</p>
+  <span class="lbl">操作</span>
+  <ol>
+    <li>功能區「區塊編輯器」頁籤 →「開啟/儲存」面板 →「<b>測試區塊</b>」（或輸入 <code>BTESTBLOCK</code>）。</li>
+    <li>在測試視窗點一下圖塊，會出現夾點。</li>
+    <li>拖曳右端<b>三角夾點</b>，長度會跟著變；也可以拖動後直接輸入數字（例如 <code>2000</code>）按 Enter。</li>
+    <li>拖曳<b>圓形夾點</b>，電纜架會繞左端旋轉，每次跳 15°。</li>
+    <li>按 <code>Ctrl+1</code> 開特性面板，看「自訂」區的長度、角度，也可以直接輸入數字。</li>
+    <li>做完測試，按功能區「關閉」面板的「<b>關閉測試區塊</b>」。</li>
+  </ol>
+  <span class="lbl">要測的四種情況</span>
+  <ul>
+    <li>先拉長 → 再旋轉：形狀有沒有變形？</li>
+    <li>先旋轉 → 再拉長：是不是仍沿著電纜架的方向變長？</li>
+    <li>拉到最短（300）、最長（6000）。</li>
+    <li>（若有做 Step 7）橫檔有沒有隨長度增加？增加的時機是否可接受？</li>
+  </ul>
+  <p class="bad"><b>有異常？</b>到下面第 7 章「卡關排解」找對應症狀，回到對應步驟修改，再測一次。</p>
+  <label class="done"><input type="checkbox" data-step="11"> 這一步完成了</label>
+</section>
+
+<!-- Step 12 -->
+<section class="step" id="s12">
+  <div class="hd"><div class="no">12</div><h3>存檔並離開編輯器</h3></div>
+  <span class="lbl">操作</span>
+  <ol>
+    <li>輸入 <code>BSAVE</code> Enter（或按「開啟/儲存」面板的「儲存區塊」）。</li>
+    <li>輸入 <code>BCLOSE</code> Enter（或按「關閉」面板的「關閉區塊編輯器」）。</li>
+    <li>若跳出「是否儲存變更」，選<b>儲存</b>。</li>
+    <li>最後也別忘了 <code>Ctrl+S</code> 存整份 DWG 圖檔。</li>
+  </ol>
+  <label class="done"><input type="checkbox" data-step="12"> 這一步完成了</label>
+</section>
+
+<!-- Step 13 -->
+<section class="step" id="s13">
+  <div class="hd"><div class="no">13</div><h3>在圖面上使用</h3></div>
+  <span class="lbl">操作</span>
+  <ol>
+    <li>輸入 <code>INSERT</code> Enter，選 <code>CableTray_Dynamic</code>。</li>
+    <li>插入點點在電纜架的<b>起點</b>（因為基準點在左端中點）。</li>
+    <li>點選圖塊：拖<b>三角夾點</b>改長度，拖<b>圓形夾點</b>改角度。</li>
+    <li>要精準數值：按 <code>Ctrl+1</code>，到「<b>自訂</b>」區直接改「長度」「角度」。</li>
+    <li>要接很多段：用 <code>COPY</code> 複製，再分別調整長度與角度。</li>
+  </ol>
+  <p class="note"><b>提醒（一般使用經驗，本次未查證官方文件）：</b>用 <code>EXPLODE</code> 分解圖塊，動態功能就不見了，請避免。要在別的圖檔使用，可用 <code>WBLOCK</code> 輸出成獨立的 <code>.dwg</code> 檔。</p>
+  <label class="done"><input type="checkbox" data-step="13"> 這一步完成了</label>
+</section>
+
+<!-- ===================== 卡關排解 ===================== -->
+<h2 id="trouble">7. 卡關排解</h2>
+<p class="sub">「可能原因」是依官方文件與一般操作邏輯做的判斷，不一定涵蓋所有情況。</p>
+
+<div class="tb"><p class="s">症狀：拉長時整個圖塊被搬走，不是變長</p>
+<p><b>可能原因：</b>拉伸框沒有完整包住右端，或選取物件沒選到長方形。</p>
+<p><b>處理：</b>刪除拉伸動作，重做 Step 6。</p></div>
+
+<div class="tb"><p class="s">症狀：點圖塊沒看到夾點</p>
+<p><b>可能原因：</b>參數的「夾點數」設成 0（官方說明：0 代表不顯示夾點）；或還沒存檔／還在編輯器內。</p>
+<p><b>處理：</b>回編輯器，把夾點數改成 1，存檔後再試。</p></div>
+
+<div class="tb"><p class="s">症狀：長度只能一格一格跳，想要更細</p>
+<p><b>可能原因：</b>值集（Value Set）限制了可用的值。</p>
+<p><b>處理：</b>回 Step 5，調小 <code>Dist Increment</code>，或改用清單。</p></div>
+
+<div class="tb"><p class="s">症狀：輸入的數字被改成別的數，或不接受</p>
+<p><b>可能原因：</b>超出最小／最大值，或不是增量的倍數。</p>
+<p><b>處理：</b>檢查 Step 5、Step 9 的值集設定。</p></div>
+
+<div class="tb"><p class="s">症狀：旋轉之後再拉長，方向歪掉、形狀變形</p>
+<p><b>可能原因：</b>旋轉動作的選取物件沒有包含線性參數與拉伸動作（Autodesk 社群回覆指出需要包含）。</p>
+<p><b>處理：</b>刪除旋轉動作，重做 Step 10，並確認它是最後加的。</p></div>
+
+<div class="tb"><p class="s">症狀：旋轉的中心不是左端</p>
+<p><b>可能原因：</b>旋轉參數的基準點放錯位置。</p>
+<p><b>處理：</b>刪除旋轉參數（連同旋轉動作），重做 Step 8～10，基準點輸入 <code>0,0</code>。</p></div>
+
+<div class="tb"><p class="s">症狀：左邊沒有參數／動作面板</p>
+<p><b>處理：</b>輸入 <code>BAUTHORPALETTE</code> Enter。</p></div>
+
+<div class="tb"><p class="s">症狀：打不開區塊編輯器</p>
+<p><b>可能原因：</b>系統變數 <code>BLOCKEDITLOCK</code> 為 1（官方說明：此時無法開啟區塊編輯器）。</p>
+<p><b>處理：</b>輸入 <code>BLOCKEDITLOCK</code> 檢查；若是公司圖檔鎖定，請洽 CAD 管理者。</p></div>
+
+<div class="tb"><p class="s">症狀：橫檔數量或位置跟預期不同</p>
+<p><b>可能原因：</b>陣列動作的計算方式與欄距、圖面原始長度有關；我無法驗證確切行為。</p>
+<p><b>處理：</b>用測試結果調整欄距、橫檔起始位置；不滿意就用 <code>U</code> 復原，或回到備份版本，改成只有外框。</p></div>
+
+<div class="tb"><p class="s">症狀：插入後顏色、圖層不對</p>
+<p><b>可能原因：</b>畫圖塊時不是在 0 層，或顏色、線型沒設 ByBlock。</p>
+<p><b>處理：</b>回 Step 1 的設定，重做或用編輯器修改圖形的圖層與顏色。</p></div>
+
+<div class="tb"><p class="s">症狀：不知道現在要點哪裡</p>
+<p><b>處理：</b>看畫面下方指令列的<b>最後一行</b>，它在問什麼，你就回答什麼。做錯了按 <code>Esc</code> 取消，或 <code>U</code> 復原。</p></div>
+
+<!-- ===================== 驗收 ===================== -->
+<h2 id="check">8. 驗收清單</h2>
+<div class="card">
+  <ul>
+    <li>長度可以在 300～6000 之間變動，每次 100。</li>
+    <li>角度可以旋轉，每次 15°。</li>
+    <li>旋轉中心在左端中點。</li>
+    <li>先拉長再旋轉、先旋轉再拉長，形狀都沒變形。</li>
+    <li>存檔、關閉再重開 DWG，圖塊仍然有夾點。</li>
+    <li>新插入的圖塊落在正確圖層、顏色正確。</li>
+  </ul>
+</div>
+
+<!-- ===================== 驗證狀態 ===================== -->
+<h2>9. 這份教學的驗證狀態</h2>
+<div class="card">
+  <p><span class="tag">已對照官方文件</span></p>
+  <ul>
+    <li>Block Editor 內可用的指令：<code>BEDIT</code>、<code>BAUTHORPALETTE</code>、<code>BPARAMETER</code>、<code>BACTION</code>、<code>BTESTBLOCK</code>、<code>BSAVE</code>、<code>BSAVEAS</code>、<code>BCLOSE</code>。</li>
+    <li>拉伸動作的流程（選參數 → 選參數點 → 拉伸框 → 交叉視窗選物件）與動作圖示。</li>
+    <li>旋轉動作只能搭配旋轉參數；陣列動作可搭配線性參數並輸入欄距。</li>
+    <li>值集屬性名稱（<code>Dist / Ang</code> 的 Type、Increment、Minimum、Maximum）與「自訂」區顯示。</li>
+    <li>夾點數 0／1 的意義；<code>BLOCKEDITLOCK</code> 為 1 時無法開啟編輯器。</li>
+    <li>Autodesk 的 AutoCAD LT Block Editor 說明頁同樣列出 <code>BPARAMETER</code>、<code>BACTION</code>，只標註 <code>BCPARAMETER</code>（約束）不在 LT 內。</li>
+  </ul>
+  <p><span class="tag warn">來自 Autodesk 社群回覆（非官方文件）</span></p>
+  <ul>
+    <li>旋轉動作的選取範圍需包含線性參數與拉伸動作，並建議最後加旋轉動作。</li>
+    <li>陣列的第一個新增物件出現在參數值為欄距 2 倍時。</li>
+  </ul>
+  <p><span class="tag gray">未驗證</span></p>
+  <ul>
+    <li>繁體中文介面的按鈕名稱與功能區位置（依版本可能不同）。</li>
+    <li>各步驟指令列的完整提示文字（我只引用過官方文件中出現的那一句）。</li>
+    <li>整份流程在實際 AutoCAD 內操作的結果；橫檔陣列的實際根數與位置。</li>
+    <li>其他 CAD 軟體（如 BricsCAD、ZWCAD 等）是否支援相同流程。</li>
+    <li><code>EXPLODE</code>、<code>WBLOCK</code> 對動態圖塊的行為（第 13 步的提醒）。</li>
+  </ul>
+</div>
+
+<h2>來源</h2>
+<ul class="src">
+  <li><a href="https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-4005A6BB-388A-4EC7-BF17-555F1E6C137C">Autodesk：Create a Stretchable Dynamic Block（AutoCAD 2024）</a></li>
+  <li><a href="https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-LT/files/GUID-B69D58AD-7920-4198-AB2A-0E24B944F6CD.htm">Autodesk：Block Editor（AutoCAD LT 2026，指令清單與 BLOCKEDITLOCK）</a></li>
+  <li><a href="https://help.autodesk.com/cloudhelp/2023/ENU/AutoCAD-LT/files/GUID-86B3A05A-B637-440D-8310-49915CB09BF2.htm">Autodesk：BACTIONTOOL（Array、Rotate、Stretch 動作說明）</a></li>
+  <li><a href="https://help.autodesk.com/cloudhelp/2015/ENU/AutoCAD-LT-MAC/files/GUID-A6219D08-8A79-4A10-AF1A-6FB0F0022C39.htm">Autodesk：BPARAMETER（Linear、Rotation、夾點數、值集）</a></li>
+  <li><a href="https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-Core/files/GUID-0F0D71D2-99E2-4B57-8AA6-41A0C9F878ED.htm">Autodesk：BTESTBLOCK</a></li>
+  <li><a href="https://help.autodesk.com/cloudhelp/2016/ENU/AutoCAD-Core/files/GUID-FF304B11-A89E-4C28-945A-8D1443D85848.htm">Autodesk：About Specifying Value Sets for Dynamic Blocks</a></li>
+  <li><a href="http://docs.autodesk.com/ACD/2011/ENU/filesAUG/WS1a9193826455f5ffa23ce210c4a30acaf-6c9f.htm">Autodesk：Specify Value Sets（Dist / Ang 屬性名稱）</a></li>
+  <li><a href="https://forums.autodesk.com/t5/autocad-for-mac-forum/dynamic-block-issue-with-stretch-and-rotation-combination/td-p/8542845">Autodesk 社群：Stretch 與 Rotation 組合的問題</a></li>
+  <li><a href="https://forums.autodesk.com/t5/dynamic-blocks-forum/adding-a-set-starting-distance-to-a-dynamic-block-with-array/td-p/9076472">Autodesk 社群：Array 動作的起始距離</a></li>
+</ul>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+/* ---------- 進度勾選 ---------- */
+(function () {
+  var KEY = 'cable_tray_guide_done';
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } }
+  function save(a) { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} }
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('input[data-step]'));
+  var done = load();
+  function update() {
+    var n = boxes.filter(function (b) { return b.checked; }).length;
+    document.getElementById('prog').textContent = '已完成 ' + n + ' / ' + boxes.length + ' 步';
+    document.getElementById('bar').style.width = (n / boxes.length * 100) + '%';
+  }
+  boxes.forEach(function (b) {
+    b.checked = done.indexOf(b.getAttribute('data-step')) > -1;
+    b.addEventListener('change', function () {
+      save(boxes.filter(function (x) { return x.checked; }).map(function (x) { return x.getAttribute('data-step'); }));
+      update();
+    });
+  });
+  update();
+})();
+
+/* ---------- 互動預覽 ---------- */
+(function () {
+  var S = 0.09, W = 300, OX = 70, OY = 600, R = 150;
+  var st = { len: 3000, ang: 0, rungs: false };
+  var svg = document.getElementById('pv');
+  var rLen = document.getElementById('rLen');
+  var rAng = document.getElementById('rAng');
+  var cRung = document.getElementById('cRung');
+
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function f(n) { return Math.round(n * 100) / 100; }
+
+  function draw() {
+    var L = st.len * S, w = W * S, a = st.ang * Math.PI / 180;
+    var out = '';
+    out += '<rect width="700" height="700" rx="12" fill="var(--svgbg)"/>';
+    out += '<line x1="' + OX + '" y1="' + OY + '" x2="680" y2="' + OY + '" stroke="var(--sub)" stroke-width="2" stroke-dasharray="10 8"/>';
+
+    var ex = OX + R * Math.cos(a), ey = OY - R * Math.sin(a);
+    if (st.ang > 0) {
+      out += '<path d="M ' + f(OX + R) + ' ' + OY + ' A ' + R + ' ' + R + ' 0 0 0 ' + f(ex) + ' ' + f(ey) + '" fill="none" stroke="var(--orange)" stroke-width="4"/>';
+    }
+
+    out += '<g transform="translate(' + OX + ',' + OY + ') rotate(' + (-st.ang) + ')">';
+    out += '<rect x="0" y="' + f(-w / 2) + '" width="' + f(L) + '" height="' + f(w) + '" fill="var(--trayfill)" stroke="var(--ink)" stroke-width="3"/>';
+    if (st.rungs) {
+      var n = Math.floor(st.len / 300);
+      for (var k = 0; k < n; k++) {
+        var x = (150 + 300 * k) * S;
+        out += '<line x1="' + f(x) + '" y1="' + f(-w / 2) + '" x2="' + f(x) + '" y2="' + f(w / 2) + '" stroke="var(--ink)" stroke-width="1.5"/>';
+      }
+    }
+    out += '<polygon points="' + f(L) + ',' + f(w / 2 - 14) + ' ' + f(L + 30) + ',' + f(w / 2) + ' ' + f(L) + ',' + f(w / 2 + 14) + '" fill="var(--accent)"/>';
+    out += '</g>';
+
+    out += '<rect x="' + (OX - 9) + '" y="' + (OY - 9) + '" width="18" height="18" fill="var(--red)"/>';
+    out += '<circle cx="' + f(ex) + '" cy="' + f(ey) + '" r="17" fill="var(--orange)" stroke="var(--card)" stroke-width="3"/>';
+
+    out += '<g font-family="sans-serif" font-weight="700" font-size="34" fill="var(--ink)">';
+    out += '<text x="' + OX + '" y="' + (OY + 46) + '">角度 ' + st.ang + '°</text>';
+    out += '<text x="' + OX + '" y="' + (OY + 88) + '">長度 ' + st.len + ' mm</text>';
+    out += '</g>';
+
+    svg.innerHTML = out;
+    document.getElementById('vLen').textContent = st.len;
+    document.getElementById('vAng').textContent = st.ang;
+    rLen.value = st.len;
+    rAng.value = st.ang;
+  }
+
+  function setLen(v) { st.len = clamp(Math.round(v / 100) * 100, 300, 6000); draw(); }
+  function setAng(v) { st.ang = clamp(Math.round(v / 15) * 15, 0, 90); draw(); }
+
+  rLen.addEventListener('input', function () { setLen(parseInt(rLen.value, 10)); });
+  rAng.addEventListener('input', function () { setAng(parseInt(rAng.value, 10)); });
+  cRung.addEventListener('change', function () { st.rungs = cRung.checked; draw(); });
+
+  Array.prototype.forEach.call(document.querySelectorAll('button[data-act]'), function (b) {
+    b.addEventListener('click', function () {
+      var p = b.getAttribute('data-act').split(':');
+      var v = parseInt(p[1], 10);
+      if (p[0] === 'len') setLen(st.len + v);
+      else if (p[0] === 'lenset') setLen(v);
+      else if (p[0] === 'ang') setAng(st.ang + v);
+      else if (p[0] === 'angset') setAng(v);
+    });
+  });
+
+  draw();
+})();
+
+/* ---------- Mermaid 流程圖 ---------- */
+window.addEventListener('load', function () {
+  var src = document.getElementById('flowSrc');
+  var fb = document.getElementById('flowFallback');
+  function fallback() { if (src) src.style.display = 'none'; if (fb) fb.style.display = 'block'; }
+  if (!window.mermaid) { fallback(); return; }
+  try {
+    var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default', flowchart: { useMaxWidth: true }, themeVariables: { fontSize: '18px' } });
+    var p = mermaid.run({ nodes: [src] });
+    if (p && p.catch) p.catch(fallback);
+  } catch (e) { fallback(); }
+});
+</script>
+</body>
+</html>
